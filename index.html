@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <meta
+      name="description"
+      content="简洁好用的个人记账应用，记录每一笔收入与支出。"
+    />
+    <title>小账本 · 个人记账</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="小账本首页">
+          <span class="brand-mark" aria-hidden="true">账</span>
+          <span>小账本</span>
+        </a>
+        <span class="topbar-note">认真生活，也认真记录</span>
+      </header>
+
+      <main>
+        <section class="welcome-row" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">MY LEDGER</p>
+            <h1 id="page-title">账本</h1>
+          </div>
+          <div class="month-picker" aria-label="选择账单月份">
+            <button class="month-step" id="previous-month" type="button" aria-label="上一个月">‹</button>
+            <label>
+              <span class="sr-only">选择统计月份</span>
+              <input id="month-filter" type="month" />
+            </label>
+            <button class="month-step" id="next-month" type="button" aria-label="下一个月">›</button>
+          </div>
+        </section>
+
+        <section class="monthly-card" aria-label="月度收支">
+          <div class="monthly-main">
+            <article class="monthly-item income-card">
+              <div class="monthly-label"><span class="summary-icon income-icon" aria-hidden="true">↓</span>总收入</div>
+              <p class="summary-amount" id="total-income">¥0.00</p>
+            </article>
+            <span class="monthly-divider" aria-hidden="true"></span>
+            <article class="monthly-item expense-card">
+              <div class="monthly-label"><span class="summary-icon expense-icon" aria-hidden="true">↑</span>总支出</div>
+              <p class="summary-amount" id="total-expense">¥0.00</p>
+            </article>
+          </div>
+          <div class="monthly-balance">
+            <span>结余</span>
+            <strong id="current-balance">¥0.00</strong>
+          </div>
+        </section>
+
+        <section class="panel transactions-panel ledger-view" id="ledger-view" aria-labelledby="transactions-title">
+          <div class="transactions-heading">
+            <div>
+              <h2 id="transactions-title">账单明细</h2>
+              <p class="list-period" id="list-period"></p>
+            </div>
+            <label class="filter-wrap">
+              <span class="sr-only">筛选账单类型</span>
+              <select id="type-filter">
+                <option value="all">全部</option>
+                <option value="expense">支出</option>
+                <option value="income">收入</option>
+              </select>
+            </label>
+          </div>
+          <div class="transaction-list" id="transaction-list" aria-live="polite"></div>
+          <p class="empty-state hidden" id="empty-state">
+            <span class="empty-icon" aria-hidden="true">✦</span>
+            <strong>这个月还没有账单</strong>
+            <span>记下第一笔收支，开始管理日常。</span>
+          </p>
+        </section>
+
+        <section class="panel stats-view hidden" id="stats-view" aria-labelledby="stats-title">
+          <div class="transactions-heading">
+            <div>
+              <p class="eyebrow">MONTHLY REPORT</p>
+              <h2 id="stats-title">收支统计</h2>
+            </div>
+            <span class="stats-month" id="stats-month"></span>
+          </div>
+          <div class="stats-overview">
+            <div><span>总收入</span><strong id="stats-income">¥0.00</strong></div>
+            <div><span>总支出</span><strong id="stats-expense">¥0.00</strong></div>
+            <div><span>结余</span><strong id="stats-month-balance">¥0.00</strong></div>
+          </div>
+          <section class="chart-section" aria-labelledby="comparison-title">
+            <div class="chart-heading">
+              <div>
+                <h3 id="comparison-title">收入与支出</h3>
+                <p class="chart-period" id="chart-period"></p>
+              </div>
+              <label class="period-picker">
+                <span class="sr-only">统计时间范围</span>
+                <select id="stats-period">
+                  <option value="week">周</option>
+                  <option value="month" selected>月</option>
+                  <option value="year">年</option>
+                  <option value="custom">自定义</option>
+                </select>
+              </label>
+            </div>
+            <div class="range-controls">
+              <label class="range-control hidden" id="week-range-control">
+                <span>所在日期</span>
+                <input id="stats-week-date" type="date" />
+              </label>
+              <label class="range-control hidden" id="year-range-control">
+                <span>统计年份</span>
+                <input id="stats-year" type="number" min="1900" max="9999" step="1" />
+              </label>
+              <div class="custom-range hidden" id="custom-range-control">
+                <label class="range-control">
+                  <span>开始日期</span>
+                  <input id="stats-start-date" type="date" />
+                </label>
+                <label class="range-control">
+                  <span>结束日期</span>
+                  <input id="stats-end-date" type="date" />
+                </label>
+              </div>
+            </div>
+            <div class="comparison-chart" id="comparison-chart" aria-label="收入与支出金额对比"></div>
+          </section>
+
+          <section class="chart-section category-chart-section" aria-labelledby="category-chart-title">
+            <div class="chart-heading">
+              <div>
+                <h3 id="category-chart-title">分类占比</h3>
+                <p class="chart-period">按分类查看所选类型的金额分布</p>
+              </div>
+              <div class="category-type-switch" role="group" aria-label="分类图表类型">
+                <button class="category-type-button active" id="category-expense" type="button" aria-pressed="true">支出</button>
+                <button class="category-type-button" id="category-income" type="button" aria-pressed="false">收入</button>
+              </div>
+            </div>
+            <div class="category-chart-content">
+              <div class="pie-chart-wrap">
+                <svg id="category-pie" class="category-pie" viewBox="0 0 200 200" role="img" aria-label="支出分类占比图"></svg>
+                <p class="pie-empty hidden" id="pie-empty">暂无分类数据</p>
+              </div>
+              <div id="category-report" class="category-report" aria-label="分类金额及占比图例"></div>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="主导航">
+        <button class="nav-item active" id="nav-ledger" type="button" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span>账本</span>
+        </button>
+        <button class="nav-add" id="open-form" type="button" aria-label="记一笔">
+          <span aria-hidden="true">＋</span>
+          <span>记账</span>
+        </button>
+        <button class="nav-item" id="nav-stats" type="button">
+          <span class="nav-icon" aria-hidden="true">▥</span>
+          <span>统计</span>
+        </button>
+      </nav>
+
+      <footer class="footer">
+        <span>小账本</span>
+        <span>账单保存在当前浏览器中</span>
+      </footer>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <dialog class="bill-dialog" id="bill-dialog" aria-labelledby="form-title">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow" id="dialog-eyebrow">NEW TRANSACTION</p>
+          <h2 id="form-title">记一笔</h2>
+        </div>
+        <button class="icon-button" id="close-form" type="button" aria-label="关闭表单">×</button>
+      </div>
+
+      <form id="bill-form">
+        <input id="bill-id" type="hidden" />
+        <fieldset class="type-switch">
+          <legend class="sr-only">账单类型</legend>
+          <label class="type-option selected" data-type="expense">
+            <input type="radio" name="type" value="expense" checked />
+            <span>支出</span>
+          </label>
+          <label class="type-option" data-type="income">
+            <input type="radio" name="type" value="income" />
+            <span>收入</span>
+          </label>
+        </fieldset>
+
+        <label class="field-label" for="amount">金额</label>
+        <div class="amount-input-wrap">
+          <span aria-hidden="true">¥</span>
+          <input
+            id="amount"
+            name="amount"
+            type="number"
+            min="0.01"
+            step="0.01"
+            placeholder="0.00"
+            inputmode="decimal"
+            required
+          />
+        </div>
+
+        <div class="form-two-column">
+          <div>
+            <label class="field-label" for="category">分类</label>
+            <select id="category" name="category" required></select>
+          </div>
+          <div>
+            <label class="field-label" for="bill-date">日期</label>
+            <input id="bill-date" name="date" type="date" required />
+          </div>
+        </div>
+
+        <label class="field-label" for="account">支付 / 收款账户</label>
+        <select id="account" name="account">
+          <option value="">选择账户（选填）</option>
+          <option value="微信">微信</option>
+          <option value="支付宝">支付宝</option>
+          <option value="现金">现金</option>
+          <option value="工商银行">工商银行</option>
+          <option value="招商银行">招商银行</option>
+          <option value="建设银行">建设银行</option>
+          <option value="其他银行卡">其他银行卡</option>
+        </select>
+
+        <label class="field-label" for="description">备注</label>
+        <input
+          id="description"
+          name="description"
+          type="text"
+          maxlength="80"
+          placeholder="例如：午餐、地铁月票"
+        />
+
+        <section class="image-section" aria-labelledby="image-section-title">
+          <div class="image-section-heading">
+            <div>
+              <h3 id="image-section-title">账单图片</h3>
+              <p>可添加小票、订单或其他凭证</p>
+            </div>
+            <span class="image-count" id="image-count">0 / 10</span>
+          </div>
+          <div class="image-actions">
+            <label class="image-picker-button">
+              <span aria-hidden="true">⌁</span> 拍照
+              <input id="camera-input" type="file" accept="image/*" capture="environment" />
+            </label>
+            <label class="image-picker-button">
+              <span aria-hidden="true">▧</span> 从相册选择
+              <input id="album-input" type="file" accept="image/*" multiple />
+            </label>
+          </div>
+          <div class="image-preview-list" id="image-preview-list"></div>
+          <p class="image-message" id="image-message" role="status" aria-live="polite">
+            图片会单独保存在浏览器中，不占用账单文字数据空间。
+          </p>
+        </section>
+
+        <div class="form-actions">
+          <button class="button button-primary" id="submit-button" type="submit">保存账单</button>
+          <button class="button button-quiet" id="cancel-form" type="button">取消</button>
+        </div>
+        <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
+
+    <dialog class="image-dialog" id="image-dialog" aria-label="账单图片预览">
+      <div class="image-viewer-heading">
+        <p id="viewer-caption"></p>
+        <button class="icon-button" id="close-viewer" type="button" aria-label="关闭图片">×</button>
+      </div>
+      <div class="image-viewer-content">
+        <button class="viewer-nav" id="previous-image" type="button" aria-label="上一张图片">‹</button>
+        <img id="viewer-image" alt="账单图片" />
+        <button class="viewer-nav" id="next-image" type="button" aria-label="下一张图片">›</button>
+      </div>
+    </dialog>
+  </body>
+</html>
