@@ -37,6 +37,19 @@ MyAccountingApp 是一个个人记账应用，旨在帮助用户记录日常收�
 3. 使用 Live Server 插件打开 `index.html`。
 4. 在浏览器中使用记账应用。
 
-## 项目状态
+## 项目截图
 
-目前已完成网页版主要功能开发，并进行了手机
+### 账本首页与收支统计概览
+![账本首页与收支统计概览](./screenshots/home.png)
+
+### 账单明细列表
+![账单明细列表](./screenshots/add-bill.png)
+
+### 收支占比统计
+![收支分类统计](./screenshots/statistics1.png)
+
+### 收支分类占比统计
+![收支分类占比统计](./screenshots/statistics2.png)
+
+### 新增账单与图片凭证入口
+![新增账单与图片凭证入口](./screenshots/bill-image.png)
